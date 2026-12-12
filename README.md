@@ -9,18 +9,6 @@ Universitas Mega Buana Palopo - Dosen: Abdul Malik, S.Kom., M.Cs.
 
 Laravel, MySQL (XAMPP), Git/GitHub, Postman, Tailwind CSS (Vite).
 
-## Anggota dan Pembagian Tugas
-
-| Anggota | NIM | Tanggung jawab utama |
-| --- | --- | --- |
-| Nurul Fatimah Az-zahra | IK2511031 | Database, migration, seeder, relasi ORM |
-| Reskia | IK2511060 | Routing, controller, CRUD, logika bisnis |
-| Amelia Agestina (eel) **CEK** | IK2511016 | Validasi, autentikasi, otorisasi, keamanan |
-| Difa Ridwan | IK2511023 | RESTful API, pengujian, integrasi, dokumentasi |
-| A. Kayla Candra | IK2511032 | RESTful API, pengujian, integrasi, dokumentasi |
-
-Pembagian tugas akan diperbarui saat masuk tahap UAS.
-
 ## Tautan Penting
 
 - Repositori: https://github.com/nurulfatimahazzahra27-design/inventaris-barang-labkom
@@ -28,7 +16,50 @@ Pembagian tugas akan diperbarui saat masuk tahap UAS.
 - Tag penilaian UTS: `uts-v1.0`
 - Akses dosen: **ISI** (username GitHub dosen sudah ditambahkan sebagai collaborator, atau repositori publik)
 
----
+## fitur utama:
+1. login dan role:admin(kepala lab) dan laboran(petugas)
+2. kelola kategori barang:pc, monitor, proyektor,perangkat jaringan dsb
+3. kelola lokasi: lab 1, lab 2, gudang lab
+4. kelola data barang: kode aset unik, nama kategori, lokasi, kondisi(baik/rusak), tahun pengadaan.
+5. mutasi barang: pindah barang antar lokasi, dengan riwayat lokasi asal, tujuan, alasan, dan pencatat nya.
+6. laporan kerusakan: laboran lapor barang rusak, admin mengubah status penanganannya.
+
+## Ini alur penggunaan sistem per peran.
+
+--Admin (kepala lab)
+1. **Login** dengan akun admin.
+2. **Siapkan data master:**
+   - Tambah kategori (PC, monitor, proyektor, jaringan).
+   - Tambah lokasi (Lab 1, Lab 2, gudang).
+1. **Input data barang:** kode aset, nama, kategori, lokasi, kondisi, tahun pengadaan.
+2. **Pantau barang:** lihat daftar, cari, dan filter berdasarkan lokasi atau kondisi.
+3. **Tangani laporan kerusakan:** buka laporan dari laboran, ubah statusnya (dilaporkan → diperbaiki → selesai), dan ubah kondisi barang kalau perlu.
+4. **Cek riwayat mutasi** untuk melihat siapa memindahkan barang apa.
+5. **Logout.**
+
+--Laboran
+1. **Login** dengan akun laboran.
+2. **Cari barang** yang mau dipindahkan.
+3. **Catat mutasi:** pilih barang, lokasi tujuan, dan isi alasan. Sistem otomatis memperbarui lokasi barang dan menyimpan lokasi asalnya.
+4. **Laporkan kerusakan:** pilih barang, tulis deskripsi kerusakan, lalu kirim.
+5. **Lihat data** barang, kategori, dan lokasi (tanpa bisa mengubah data master).
+6. **Logout.**
+
+--Contoh satu alur utuh
+Monitor `MON-012` rusak di Lab 1:
+1. Laboran melapor kerusakan → status "dilaporkan".
+2. Admin mengubah status jadi "diperbaiki" dan kondisi barang jadi "rusak".
+3. Laboran memindahkan monitor ke gudang → tercatat di riwayat mutasi.
+4. Selesai diperbaiki → admin mengubah kondisi jadi "baik", laboran memindahkannya kembali ke Lab 1.
+
+--Aturan yang berlaku
+- Barang berkondisi "rusak berat" tidak bisa dimutasi.
+- Laboran tidak bisa menambah, mengubah, atau menghapus data master (akan ditolak dengan status 403).
+- Semua pengguna harus login dulu (kalau belum, ditolak dengan status 401).
+
+Alur seperti ini dipakai saat demo UTS, dan nanti di UAS jadi bagian "panduan pengguna". Mau aku lanjutkan ke **migration**-nya?
+
+![ERD Inventaris Labkom](docs/ERD.png)
 
 ## 4.1 Persyaratan Minimum UTS
 
@@ -192,12 +223,6 @@ git push origin uts-v1.0
 | **ISI** | Difa | **ISI** | **ISI** | **ISI** |
 | **ISI** | Kayla | **ISI** | **ISI** | **ISI** |
 
-## Catatan Penggunaan AI
-
-| Anggota / tanggal | Alat dan tujuan | Bagian yang digunakan | Verifikasi / hasil |
-| --- | --- | --- | --- |
-| Nurul / Des 2026 | Gemini dan Claude: panduan Git (branch, commit, push), penyusunan README | Perintah Git dan kerangka README | Perintah dijalankan sendiri di terminal dan hasilnya diperiksa; isi README disamakan dengan kode |
-| **ISI** | **ISI** | **ISI** | **ISI** |
 
 Setiap anggota wajib memahami, menguji, dan bertanggung jawab atas kode yang diserahkan.
 
