@@ -1,129 +1,219 @@
-# Inventaris Lab - Pengelolaan Barang Laboratorium
-**Proyek UTS - Sistem Inventaris Lab Komputer**
+# Inventaris Labkom - Pengelolaan Barang Laboratorium Komputer
 
-Tautan Penting
+**Proyek UTS (Milestone 1: Back-End) - Mata Kuliah Pengembangan Web (IT23310)**
+Universitas Mega Buana Palopo - Dosen: Abdul Malik, S.Kom., M.Cs.
 
-• Repositori: https://github.com/nurulfatimahazzahra27-design/inventaris-barang-labkom
-• Branch utama: laravel-base (basis proyek Laravel)
-• Tag penilaian UTS: uts-v1.0
-• Akses dosen: ISI (username GitHub dosen sudah ditambahkan sebagai collaborator, atau repositori publik)
+> Catatan penyusun: bagian bertanda **CEK** atau **ISI** harus disamakan dengan kode asli di repositori sebelum dikumpulkan. Hapus catatan ini setelah semuanya sesuai.
 
-## 4.1 Persyaratan Minimum Terpenuhi (Sesuai Panduan Page 4)
+## Teknologi
+
+Laravel, MySQL (XAMPP), Git/GitHub, Postman, Tailwind CSS (Vite).
+
+## Anggota dan Pembagian Tugas
+
+| Anggota | NIM | Tanggung jawab utama |
+| --- | --- | --- |
+| Nurul Fatimah Az-zahra | IK2511031 | Database, migration, seeder, relasi ORM |
+| Reskia | IK2511060 | Routing, controller, CRUD, logika bisnis |
+| Amelia Agestina (eel) **CEK** | IK2511016 | Validasi, autentikasi, otorisasi, keamanan |
+| Difa Ridwan | IK2511023 | RESTful API, pengujian, integrasi, dokumentasi |
+| A. Kayla Candra | IK2511032 | RESTful API, pengujian, integrasi, dokumentasi |
+
+Pembagian tugas akan diperbarui saat masuk tahap UAS.
+
+## Tautan Penting
+
+- Repositori: https://github.com/nurulfatimahazzahra27-design/inventaris-barang-labkom
+- Branch utama: `laravel-base` (basis proyek Laravel)
+- Tag penilaian UTS: `uts-v1.0`
+- Akses dosen: **ISI** (username GitHub dosen sudah ditambahkan sebagai collaborator, atau repositori publik)
+
+---
+
+## 4.1 Persyaratan Minimum UTS
 
 ### 1. Analisis dan ERD
-- **Masalah:** Pengelolaan barang laboratorium masih manual, sulit tracking mutasi lokasi dan laporan kerusakan.
-- **Aktor:** 
-    - Kepala Lab (admin): Kelola semua data, mutasi, approval kerusakan
-    - Petugas Lab (laboran): Lihat barang, lapor kerusakan
-- **Kebutuhan Fungsional:** CRUD Kategori, Lokasi, Barang, Mutasi, Kerusakan, Login Role
-- **ERD:** 7 Tabel (terlampir ERD.png)
+
+- **Masalah:** Pengelolaan barang laboratorium masih manual, sulit melacak mutasi lokasi dan laporan kerusakan.
+- **Aktor:**
+    - Kepala Lab (`admin`): mengelola semua data, mutasi, dan persetujuan kerusakan.
+    - Petugas Lab (`laboran`): melihat barang dan melaporkan kerusakan.
+- **Kebutuhan fungsional:** CRUD Kategori, Lokasi, Barang, Mutasi; laporan kerusakan; login dengan role.
+- **ERD:** lihat `docs/ERD.png` (**ISI**: tambahkan file ERD ke repositori).
+- **Tabel bisnis (minimal 5, tabel bawaan seperti `cache` dan `jobs` tidak dihitung):**
     - `users` (id, nama, username, password, role)
-    - `kategori` (id, nama, deskripsi)
-    - `lokasi` (id, nama, deskripsi)
-    - `barang` (id, kode_aset UNIQUE, nama_barang, kategori_id FK, lokasi_id FK, kondisi, tahun_perolehan)
-    - `mutasi` (id, barang_id FK, lokasi_asal FK, lokasi_tujuan FK, alasan, pencatat_id FK)
-    - `kerusakan` (id, barang_id FK, pelapor_id FK, deskripsi, status)
-    - `barang_user` (pivot) many-to-many
+    - `kategoris` (id, nama, deskripsi)
+    - `lokasis` (id, nama, deskripsi)
+    - `barangs` (id, kode_aset UNIQUE, nama_barang, kategori_id FK, lokasi_id FK, kondisi, tahun_perolehan)
+    - `mutasis` (id, barang_id FK, lokasi_asal FK, lokasi_tujuan FK, alasan, pencatat_id FK)
+    - **CEK:** tabel kerusakan dan tabel lain (misalnya peminjaman, pivot `barang_user`) sesuai folder `database/migrations`.
 
 ### 2. Migration, Seeder, ORM
-- Lokasi: `database/migrations/` (7 file) dan `database/seeders/`
-- Foreign Key: kategori_id, lokasi_id, barang_id, user_id dengan onDelete cascade
-- Seeder: Kategori (PC, Monitor, Proyektor, Perangkat Jaringan), Lokasi (Lab 1, Lab 2, Gudang), Users (admin/laboran), Barang
-- Cara jalan: Import `inventaris_lab.sql` di phpMyAdmin atau `php artisan migrate --seed` (versi Laravel)
 
-### 3. Relasi Basis Data
-- **One-to-Many:** kategori 1->N barang, lokasi 1->N barang, barang 1->N mutasi, barang 1->N kerusakan, users 1->N mutasi
-- **One-to-One:** barang 1->1 mutasi terbaru (aturan bisnis untuk tracking lokasi terkini)
-- **Many-to-Many:** barang N<->M users via pivot `barang_user` (penanggung jawab barang)
+- Semua tabel aplikasi dibuat lewat migration di `database/migrations/`.
+- Data uji tersedia lewat seeder di `database/seeders/` (akun admin dan laboran, kategori, lokasi, barang contoh). **CEK:** samakan isi seeder.
+- Foreign key: `kategori_id`, `lokasi_id`, `barang_id`, dan seterusnya. **CEK:** aturan `onDelete`.
+- Reproduksibilitas: seluruh struktur dan data dapat dibangun ulang dengan `php artisan migrate:fresh --seed`.
+
+### 3. Relasi Basis Data (Eloquent)
+
+- **One-to-Many:** Kategori 1-N Barang, Lokasi 1-N Barang, Barang 1-N Mutasi.
+- Di Model: `Barang belongsTo Kategori` dan `Lokasi`; `Kategori hasMany Barang`; `Lokasi hasMany Barang`.
+- **CEK:** tambahkan relasi one-to-one atau many-to-many bila memang diterapkan, dan jelaskan di ERD.
 
 ### 4. MVC dan CRUD
-- **Routing:** index.php (dashboard), kategori.php, lokasi.php, barang.php, mutasi.php, kerusakan.php, login.php, logout.php, api/index.php
-- **Controller:** Logic ada di setiap file (native MVC)
-- **Middleware:** Cek `$_SESSION['role']` di setiap halaman
-- **CRUD Lengkap:** 3 entitas utama (kategori, lokasi, barang) sudah full CRUD
-- **Aturan Bisnis:** 
-    1. Mutasi: Pindah lokasi Lab 1 -> Lab 2 + catat riwayat di tabel mutasi + update lokasi_id barang
-    2. Kerusakan: Lapor kerusakan + otomatis update kondisi barang jadi 'Rusak' + status 'Dilaporkan'
+
+- **Routing:** `routes/web.php` (halaman web), `routes/api.php` (API), `routes/auth.php` (autentikasi).
+- **Controller dan Model:** di `app/Http/Controllers` dan `app/Models`.
+- **View:** Blade di `resources/views` (barang, kategori, lokasi, mutasi, peminjaman).
+- **Middleware:** pembatasan akses berdasarkan role. **CEK:** nama middleware.
+- **CRUD lengkap (minimal 3 entitas):** Kategori, Lokasi, Barang.
+- **Aturan bisnis (selain CRUD sederhana):**
+    1. Mutasi: memindahkan barang antar lokasi, mencatat riwayat di tabel mutasi, dan memperbarui `lokasi_id` barang.
+    2. Kerusakan: melaporkan kerusakan dan otomatis mengubah kondisi barang menjadi "Rusak". **CEK**
 
 ### 5. Validasi dan Error
-- **Form Request:** kode_aset required & unique, nama_barang required, kategori_id exists, lokasi_id exists
-- **Respons Informatif:** 422 Validasi Gagal, 404 Data Tidak Ditemukan, 403 Akses Ditolak
 
-### 6. Authentication dan RBAC
-- **Auth:** Login/logout dengan session, password di-hash dengan `password_hash()`
-- **2 Role:** 
-    - admin (Kepala Lab): Akses semua menu (kategori, lokasi, barang, mutasi, kerusakan)
-    - laboran (Petugas Lab): Hanya lihat barang & lapor kerusakan
-- **Server-side Protection:** Setiap operasi cek role di server, bukan hanya di UI
-- **CSRF:** Token untuk form POST (implementasi di form)
+- Validasi memakai Form Request atau `$request->validate()`: `kode_aset` wajib dan unik, `nama_barang` wajib, `kategori_id` dan `lokasi_id` harus ada di tabel terkait. **CEK**
+- Input tidak valid ditolak dengan pesan informatif. Respons API: `422` validasi gagal, `404` data tidak ditemukan, `403` akses ditolak.
 
-### 7. RESTful API (10+ Endpoint - JSON)
-Base URL: `http://localhost/Inventaris_Lab/api/index.php?endpoint=`
-Terbukti jalan (Screenshot terlampir `endpoint=kategori` return 200):
+### 6. Autentikasi dan RBAC
+
+- Login dan logout berbasis sesi Laravel; password di-hash (`Hash` / bcrypt).
+- Perlindungan CSRF lewat `@csrf` pada form.
+- **2 role:**
+    - `admin` (Kepala Lab): akses penuh ke kategori, lokasi, barang, mutasi, dan persetujuan kerusakan.
+    - `laboran` (Petugas Lab): melihat barang dan melapor kerusakan.
+- Pembatasan akses dicek di sisi server (middleware/policy), bukan hanya di tampilan.
+- Token API (misalnya Sanctum) merupakan pengembangan setelah UTS sesuai panduan.
+
+### 7. RESTful API (minimal 10 kombinasi method dan endpoint, JSON)
+
+Base URL lokal: `http://127.0.0.1:8000/api`
+
+> **CEK:** ganti tabel ini dengan hasil `php artisan route:list --path=api`, lalu pastikan setiap endpoint sudah diuji di Postman.
 
 | No | Method | Endpoint | Status | Keterangan |
 | --- | --- | --- | --- | --- |
-| 1 | GET | /kategori | 200 | Sukses ambil kategori |
-| 2 | POST | /kategori | 201, 422 | Buat kategori, validasi gagal |
-| 3 | GET | /barang | 200 | Sukses ambil barang join kategori & lokasi |
-| 4 | GET | /barang/{id} | 200, 404 | Detail barang / tidak ditemukan |
-| 5 | POST | /barang | 201, 422 | Buat barang |
-| 6 | PUT | /barang/{id} | 200, 404 | Update barang |
-| 7 | DELETE | /barang/{id} | 204, 404 | Hapus barang tanpa isi |
-| 8 | POST | /login | 200, 401 | Login API sukses / auth gagal |
-| 9 | GET | /mutasi | 200, 403 | RBAC - butuh token, kalau tidak 403 |
-| 10 | GET | /kerusakan | 200 | Ambil data kerusakan |
+| 1 | GET | /api/kategoris | 200 | Daftar kategori |
+| 2 | POST | /api/kategoris | 201, 422 | Tambah kategori / validasi gagal |
+| 3 | GET | /api/barangs | 200 | Daftar barang beserta kategori dan lokasi |
+| 4 | GET | /api/barangs/{id} | 200, 404 | Detail barang / tidak ditemukan |
+| 5 | POST | /api/barangs | 201, 422 | Tambah barang |
+| 6 | PUT | /api/barangs/{id} | 200, 404, 422 | Ubah barang |
+| 7 | DELETE | /api/barangs/{id} | 204, 404 | Hapus barang |
+| 8 | POST | /api/login | 200, 401 | Login sukses / gagal |
+| 9 | GET | /api/mutasis | 200, 403 | Riwayat mutasi, hanya role yang berhak |
+| 10 | POST | /api/mutasis | 201, 403, 422 | Catat mutasi barang |
 
-Semua response JSON dengan status code tepat sesuai panduan.
+Semua respons berformat JSON dengan status code yang sesuai.
 
 ### 8. Pengujian dan Git
-- **Postman Collection:** `Postman_Collection.json` (11 request) mencakup skenario sukses, gagal validasi 422, tidak ditemukan 404, akses ditolak 403, autentikasi gagal 401
-- **Repositori:** [Ganti dengan link Github kamu] https://github.com/username/Inventaris_Lab
-- **Riwayat Kontribusi:** Commit: migration, seeder, CRUD, mutasi, kerusakan, auth RBAC, API, dokumentasi
-- **README:** File ini
 
-## 4.2 Skenario Demonstrasi Wajib (Untuk Presentasi Dosen)
-
-1. **Migration & Seeder:** Buka phpMyAdmin > Import `inventaris_lab.sql` > Show 7 tabel
-2. **Login & Role:** Buka `login.php` > Login `admin/password` (admin) dan `laboran/password` (laboran) > Tunjukkan menu beda
-3. **CRUD:** Tampilkan tambah kategori baru, tambah lokasi baru, tambah barang baru
-4. **Proses Bisnis:** 
-      - Mutasi: Pilih barang di Lab 1 > Mutasi ke Lab 2 > Cek barang sekarang di Lab 2 + riwayat mutasi tercatat
-      - Kerusakan: Lapor kerusakan PC > Cek kondisi barang jadi Rusak + status Dilaporkan
-5. **Relasi Data:** Buka `barang.php` > Tampilkan barang JOIN kategori & lokasi (PC Lab 1 ada nama kategori & lokasi)
-6. **Respons API Sukses & Gagal:** Buka `http://localhost/Inventaris_Lab/api/index.php?endpoint=kategori` (200 sukses) dan `endpoint=mutasi` tanpa token (403) - screenshot bukti
-
-## Cara Menjalankan Project (Native)
-
-1. Copy folder `Inventaris_Lab` ke `C:\xampp\htdocs\`
-2. Buka XAMPP > Start Apache & MySQL
-3. Buka phpMyAdmin `http://localhost/phpmyadmin` > Buat DB `inventaris_lab` > Import `inventaris_lab.sql`
-4. Buka browser `http://localhost/Inventaris_Lab/login.php`
-5. Login: 
-      - Kepala Lab: username `admin` password `password`
-      - Petugas Lab: username `laboran` password `password`
-6. Test API: `http://localhost/Inventaris_Lab/api/index.php?endpoint=kategori`
-
-## Pembagian Tugas Tim (5 Anggota, 1 Tugas 2 Orang Karena Beban Berat)
-
-Sesuai panduan boleh 1 tugas dikerjakan 2 orang:
-
-1. **Database, Migration, Seeder, Relasi ORM** - AMELIA AGESTINA
-2. **Routing, Controller, CRUD, Logika Bisnis (Beban Berat - 2 Orang)** - DIVA & Anggota 4
-3. **Validasi, Autentikasi, Otorisasi, Keamanan** - A. KAYLA CANDRA (IK2511032)
-4. **RESTful API, Pengujian, Integrasi, Dokumentasi** - Anggota 5
-
-## Bukti API Jalan (Screenshot)
-Lampirkan screenshot `endpoint=kategori` return `{"status":200,"data":[...]}` dan `endpoint=mutasi` tanpa token return 403.
-
-## Kontributor Commit History (Untuk Git)
-- Commit 1: Inisialisasi database & migration 7 tabel
-- Commit 2: CRUD kategori & lokasi
-- Commit 3: CRUD barang & relasi join
-- Commit 4: Fitur mutasi & kerusakan (aturan bisnis)
-- Commit 5: Authentication login & RBAC admin/laboran
-- Commit 6: RESTful API 10 endpoint + Postman + README + ERD
+- **Postman Collection:** `Postman_collection.json` (di root repositori) berisi skenario sukses, validasi gagal (422), data tidak ditemukan (404), dan akses ditolak (403/401).
+- **Riwayat kontribusi:** commit bermakna per anggota di branch fitur (lihat Logbook).
+- **README:** file ini.
 
 ---
-Dibuat untuk memenuhi UTS Pengelolaan Barang Laboratorium - Deadline 1 Dec 2026 23:00 WITA
+
+## 4.2 Skenario Demonstrasi
+
+1. **Migration dan seeder:** jalankan `php artisan migrate:fresh --seed`, lalu tampilkan tabel di phpMyAdmin.
+2. **Login dan role:** masuk sebagai `admin` dan `laboran`, tunjukkan perbedaan menu.
+3. **CRUD:** tambah kategori, lokasi, dan barang baru.
+4. **Proses bisnis:** mutasi barang dari satu lokasi ke lokasi lain (lokasi barang berubah dan riwayat tercatat); lapor kerusakan (kondisi barang berubah).
+5. **Relasi data:** tampilkan barang beserta nama kategori dan lokasinya.
+6. **Respons API:** tunjukkan respons sukses (200/201) dan gagal (401/403/404/422) di Postman.
+
+## Cara Menjalankan (Setup)
+
+Prasyarat: PHP, Composer, Node.js, XAMPP (Apache dan MySQL).
+
+```bash
+git clone https://github.com/nurulfatimahazzahra27-design/inventaris-barang-labkom.git
+cd inventaris-barang-labkom
+composer install
+npm install && npm run build
+cp .env.example .env
+php artisan key:generate
+```
+
+1. Nyalakan **Apache** dan **MySQL** di XAMPP.
+2. Buka `http://localhost/phpmyadmin`, buat database `inventaris_labkom`.
+3. Di file `.env`, pastikan:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=inventaris_labkom
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+4. Bangun database dan isi data uji, lalu jalankan aplikasi:
+
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+
+5. Buka `http://127.0.0.1:8000`.
+
+**Akun uji (dummy):**
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Kepala Lab (admin) | **ISI** | **ISI** |
+| Petugas Lab (laboran) | **ISI** | **ISI** |
+
+File `.env`, token, dan password asli tidak boleh masuk Git. Hanya `.env.example` yang diunggah.
+
+## Alur Kolaborasi Git
+
+- Satu repositori per kelompok; branch utama `laravel-base` dijaga stabil.
+- Tiap anggota bekerja di branch fitur, misalnya `feat/database-klp6`, memakai akun GitHub sendiri.
+- Commit memakai pesan bermakna, misalnya `feat(db): tambah kode unik lokasi`.
+- Penandaan rilis UTS:
+
+```bash
+git tag uts-v1.0
+git push origin uts-v1.0
+```
+
+## Logbook Kontribusi
+
+| Tanggal | Anggota | Tugas / hasil | Bukti commit/PR/issue | Status |
+| --- | --- | --- | --- | --- |
+| 27 Nov 2026 | Nurul | Migration tabel lokasis, kategoris, barangs | **ISI** (tautan commit) | Selesai |
+| 12 Des 2026 | Nurul | Push basis proyek Laravel ke branch `laravel-base` | **ISI** (tautan commit) | Selesai |
+| **ISI** | Reskia | **ISI** | **ISI** | **ISI** |
+| **ISI** | Amelia (eel) | **ISI** | **ISI** | **ISI** |
+| **ISI** | Difa | **ISI** | **ISI** | **ISI** |
+| **ISI** | Kayla | **ISI** | **ISI** | **ISI** |
+
+## Catatan Penggunaan AI
+
+| Anggota / tanggal | Alat dan tujuan | Bagian yang digunakan | Verifikasi / hasil |
+| --- | --- | --- | --- |
+| Nurul / Des 2026 | Gemini dan Claude: panduan Git (branch, commit, push), penyusunan README | Perintah Git dan kerangka README | Perintah dijalankan sendiri di terminal dan hasilnya diperiksa; isi README disamakan dengan kode |
+| **ISI** | **ISI** | **ISI** | **ISI** |
+
+Setiap anggota wajib memahami, menguji, dan bertanggung jawab atas kode yang diserahkan.
+
+## Checklist Kesiapan UTS
+
+- [ ] Topik, ERD, dan fitur disetujui; 5 tabel bisnis terkait; migration dan seeder berjalan.
+- [ ] CRUD 3 entitas, logika bisnis, relasi ORM, validasi, autentikasi, dan 2 role berfungsi.
+- [ ] Minimal 10 endpoint; JSON, status code, dan pengujian Postman terverifikasi.
+- [ ] README, ERD, Postman Collection, logbook, bukti kontribusi, dan tag `uts-v1.0` tersedia.
+- [ ] Semua anggota siap menjelaskan dan memodifikasi kode secara mandiri.
+
+## Pengumpulan (LMS Edlink)
+
+Satu pengumpulan per kelompok berisi identitas anggota, judul, tautan repositori dan tag/commit yang dinilai, serta tautan dokumen. Format nama: `PW_Kelas_KelompokXX_UTS`. **ISI:** kelas dan nomor kelompok. Tanggal pengumpulan mengikuti pengumuman dosen di LMS.
+
+---
+
+Dibuat untuk memenuhi Proyek UTS Pengembangan Web - Universitas Mega Buana Palopo.
 
