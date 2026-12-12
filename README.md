@@ -1,6 +1,13 @@
 # Inventaris Lab - Pengelolaan Barang Laboratorium
 **Proyek UTS - Sistem Inventaris Lab Komputer**
 
+Tautan Penting
+
+• Repositori: https://github.com/nurulfatimahazzahra27-design/inventaris-barang-labkom
+• Branch utama: laravel-base (basis proyek Laravel)
+• Tag penilaian UTS: uts-v1.0
+• Akses dosen: ISI (username GitHub dosen sudah ditambahkan sebagai collaborator, atau repositori publik)
+
 ## 4.1 Persyaratan Minimum Terpenuhi (Sesuai Panduan Page 4)
 
 ### 1. Analisis dan ERD
